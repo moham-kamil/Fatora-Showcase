@@ -1,0 +1,11 @@
+# Production verification steps. Workflow and surrounding jobs omitted.
+      - name: Run unit tests
+        run: ./gradlew --no-daemon :app:testProductionDebugUnitTest :app:testSandboxDebugUnitTest
+      - name: Compare USB encoders with the pinned upstream drivers
+        run: python3 scripts/verify-usb-drivers.py
+      - name: Lint and build
+        run: |
+          ./gradlew --no-daemon :app:lintProductionDebug :app:lintSandboxDebug :app:assembleProductionDebug :app:assembleSandboxDebug
+          for variant in production sandbox; do
+            "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 "app/build/outputs/apk/$variant/debug/app-$variant-debug.apk"
+          done
